@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OG Store Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4f0;--ink:#151515;--mut:#6d6a64;--line:#e4e0d8;--red:#c8402e;--ok:#2f7a52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:#151515;color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:'Big Shoulders Display',sans-serif;font-size:26px}.logo i{font-style:normal;color:var(--red)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px)}
+.login{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:12px}
+input,select,button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;font-size:16px;background:#fff}
+button{background:var(--ink);color:#fff;border:0;font-weight:600;cursor:pointer;padding:0 18px}
+.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:28px}.stat span{color:var(--mut);font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bar h2{margin:0 auto 0 0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;background:#faf9f6}
+td.n{text-align:right;white-space:nowrap}
+small{color:var(--mut)}
+ul{margin:0;padding-left:16px}
+.err{color:var(--red)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#eee}
+.pill.pending{background:#fff1cc}.pill.delivered{background:#d7f0e1}.pill.cancelled{background:#f8d9d4}.pill.shipped{background:#dbe7fb}
+@media(max-width:760px){.stats{grid-template-columns:1fr}thead{display:none}tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}td{border:0;padding:4px 12px}td.n{text-align:left}}
+</style>
+</head>
+<body>
+<header><span class="logo">OG<i>.</i>STORE</span><span>Admin</span><span style="flex:1"></span><a href="/" style="color:#fff">View store</a><button class="ghost" id="logout" hidden>Log out</button></header>
+
+<div class="login" id="login">
+  <h2 style="margin:0">Admin login</h2>
+  <label for="key">Admin key (the ADMIN_KEY from your .env file)</label>
+  <input id="key" type="password" autocomplete="current-password">
+  <button id="go">Open orders</button>
+  <p class="err" id="lerr"></p>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="bar"><h2>Orders</h2>
+    <select id="filter" aria-label="Filter by status"><option value="">All statuses</option></select>
+    <button class="ghost" id="refresh">Refresh</button></div>
+  <table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+
+<script>
+{
+const STATUSES=['pending','confirmed','processing','shipped','delivered','cancelled','returned','refunded'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=v=>'₹'+Number(v).toLocaleString('en-IN');
+let key='',data={orders:[]};
+try{key=sessionStorage.getItem('og-admin')||''}catch(e){}
+$('#filter').innerHTML+=STATUSES.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+async function api(url,opt={}){
+  const r=await fetch(url,{...opt,headers:{'Content-Type':'application/json','x-admin-key':key}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Request failed');return j;
+}
+async function load(){
+  try{data=await api('/api/admin/orders')}
+  catch(e){$('#lerr').textContent=e.message;$('#login').hidden=false;$('#app').hidden=true;$('#logout').hidden=true;return}
+  try{sessionStorage.setItem('og-admin',key)}catch(e){}
+  $('#login').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;render();
+}
+function render(){
+  const s=data.stats;
+  $('#stats').innerHTML=`<div class="stat"><b>${s.orders}</b><span>Total orders</span></div><div class="stat"><b>${s.pending}</b><span>Waiting to confirm</span></div><div class="stat"><b>${inr(s.revenue)}</b><span>Sales (not counting cancelled)</span></div>`;
+  const f=$('#filter').value,list=data.orders.filter(o=>!f||o.status===f);
+  $('#rows').innerHTML=list.length?list.map(o=>`<tr>
+    <td><b>${esc(o.order_number)}</b><br><small>${new Date(o.placed_at).toLocaleString('en-IN')}</small></td>
+    <td>${esc(o.shipping_name||'Guest')}<br><small>${esc(o.shipping_phone||'')}</small><br><small>${esc([o.shipping_address_line1,o.shipping_city,o.shipping_postal_code].filter(Boolean).join(', '))}</small></td>
+    <td><ul>${o.items.map(i=>`<li>${esc(i.product_name)}${i.color_name?` (${esc(i.color_name)})`:''} · ${esc(i.size_name)} × ${i.quantity}${i.custom_options?`<br><small>${esc(desc(i.custom_options))}</small>`:''}</li>`).join('')}</ul></td>
+    <td class="n">${inr(o.total_amount)}</td>
+    <td><span class="pill ${esc(o.status)}">${esc(o.status)}</span><br><select data-id="${o.id}" aria-label="Change status">${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
+  </tr>`).join(''):'<tr><td colspan="5">No orders yet.</td></tr>';
+}
+function desc(c){return c.t==='shirt'?`${c.sleeve} sleeve, ${c.collar} collar${c.pocket?', pocket':''}${c.text?`, print "${c.text}" on ${c.place}`:''}`:`${c.fit} fit, ${c.cargo?'cargo':'plain'}, ${c.len} length`}
+$('#go').addEventListener('click',()=>{key=$('#key').value.trim();$('#lerr').textContent='';load()});
+$('#key').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+$('#refresh').addEventListener('click',load);
+$('#filter').addEventListener('change',render);
+$('#logout').addEventListener('click',()=>{key='';try{sessionStorage.removeItem('og-admin')}catch(e){}location.reload()});
+document.addEventListener('change',async e=>{
+  const sel=e.target.closest('select[data-id]');if(!sel)return;
+  if(sel.value==='cancelled'&&!window.confirm('Cancel this order? Its stock will be put back.')){load();return}
+  try{await api('/api/admin/orders/'+sel.dataset.id,{method:'PATCH',body:JSON.stringify({status:sel.value})});load()}
+  catch(err){window.alert(err.message);load()}
+});
+if(key)load();
+}
+</script>
+</body>
+</html>
