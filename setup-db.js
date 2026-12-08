@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
-const { dbConfig } = require('../db');
+const { dbConfig } = require('./db');
 const { SIZES, ALL_SIZES, CATEGORIES, PRODUCTS } = require('./seed-data');
 
 const TABLES = [
@@ -31,7 +31,7 @@ async function setup({ reset = false } = {}) {
   const [exists] = await conn.query("SHOW TABLES LIKE 'products'");
   if (!exists.length) {
     console.log('Creating tables...');
-    await conn.query(fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8'));
+    await conn.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
   } else {
     console.log('Tables already exist.');
   }

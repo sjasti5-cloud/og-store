@@ -21,7 +21,9 @@ app.use((req, res, next) => {
   res.set('X-Frame-Options', 'SAMEORIGIN');
   next();
 });
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+// All files sit in one folder, so only the two web pages are served (never server.js or settings).
+app.get(['/', '/index.html'], (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get(['/admin', '/admin.html'], (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
 // Wraps async routes so errors reach the error handler.
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
@@ -270,7 +272,7 @@ app.use((err, req, res, next) => {
 });
 
 // On first start, create the tables and starter products automatically.
-const { setup } = require('./scripts/setup-db');
+const { setup } = require('./setup-db');
 setup()
   .catch((err) => console.error('Database setup failed (check your DB settings):', err.message))
   .finally(() => app.listen(PORT, () => console.log(`OG Store running on http://localhost:${PORT}`)));
