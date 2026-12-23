@@ -60,8 +60,15 @@ function page(file, extra = {}) {
 }
 const site = (req) => `${req.get('x-forwarded-proto') === 'https' ? 'https' : req.protocol}://${req.get('host')}`;
 
-// Only these pages and the img folder are served (never server.js or settings).
-app.use('/img', express.static(path.join(__dirname, 'img'), { maxAge: '7d' }));
+// Only these pages and the .jpg photos are served (never server.js or settings).
+// Photos can be in an img folder or loose beside this file.
+app.get('/img/:file', (req, res) => {
+  const { file } = req.params;
+  if (!/^[a-z0-9-]+\.jpg$/.test(file)) return res.status(404).end();
+  const found = [path.join(__dirname, 'img', file), path.join(__dirname, file)].find((f) => fs.existsSync(f));
+  if (!found) return res.status(404).end();
+  res.sendFile(found, { maxAge: '7d' });
+});
 app.get(['/', '/index.html'], (req, res) => res.type('html').send(page('index.html', { IMAGE: `${escHtml(site(req))}/img/hoodie-grey-1.jpg` })));
 app.get(['/admin', '/admin.html'], (req, res) => res.type('html').send(page('admin.html')));
 app.get('/policies', (req, res) => res.type('html').send(page('policies.html')));

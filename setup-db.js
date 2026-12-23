@@ -57,8 +57,9 @@ async function setup({ reset = false } = {}) {
   if (done) {
     console.log('Products are already set up.');
   } else {
-    const missing = PRODUCTS.flatMap((p) => p.photos).filter((f) => !fs.existsSync(path.join(__dirname, 'img', `${f}.jpg`)));
-    if (missing.length) throw new Error(`The img folder is missing ${missing.length} photos (for example ${missing[0]}.jpg). Upload the whole img folder.`);
+    const missing = PRODUCTS.flatMap((p) => p.photos).filter((f) => 
+      !fs.existsSync(path.join(__dirname, 'img', `${f}.jpg`)) && !fs.existsSync(path.join(__dirname, `${f}.jpg`)));
+    if (missing.length) throw new Error(`${missing.length} photos are missing (for example ${missing[0]}.jpg). Upload them beside server.js.`);
     console.log('Adding products...');
     await conn.beginTransaction();
     try {
