@@ -5,12 +5,12 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const { dbConfig } = require('./db');
-const { SIZES, ALL_SIZES, CATEGORIES, PRODUCTS } = require('./seed-data');
+const { SIZES, ALL_SIZES, CATEGORIES, PRODUCTS, OLD_SLUGS } = require('./seed-data');
 
 const TABLES = [
   'coupon_usage', 'reviews', 'shipment_items', 'shipments', 'refunds', 'payments',
   'order_items', 'order_status_history', 'orders', 'coupons', 'wishlist_items',
-  'cart_items', 'carts', 'inventory_movements', 'inventory', 'product_images',
+  'cart_items', 'carts', 'inventory_movements', 'inventory', 'product_images', 'photos', 'store_meta',
   'product_variants', 'colors', 'sizes', 'products', 'brands', 'categories',
   'user_addresses', 'users',
 ];
@@ -35,52 +35,80 @@ async function setup({ reset = false } = {}) {
   } else {
     console.log('Tables already exist.');
   }
+  // Uploaded product photos. Kept in MySQL so they survive a redeploy on hosts like Railway.
+  await conn.query(`CREATE TABLE IF NOT EXISTS photos (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    data MEDIUMBLOB NOT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  ) ENGINE=InnoDB`);
+
+  await conn.query('CREATE TABLE IF NOT EXISTS store_meta (k VARCHAR(50) PRIMARY KEY, v VARCHAR(255) NOT NULL) ENGINE=InnoDB');
 
   for (const [name, order] of ALL_SIZES) {
     await conn.query('INSERT IGNORE INTO sizes (name, display_order) VALUES (?, ?)', [name, order]);
   }
   for (const [name, slug, order] of CATEGORIES) {
-    await conn.query('INSERT IGNORE INTO categories (name, slug, display_order) VALUES (?, ?, ?)', [name, slug, order]);
+    await conn.query('INSERT INTO categories (name, slug, display_order) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE display_order = VALUES(display_order)', [name, slug, order]);
   }
   await conn.query("INSERT IGNORE INTO brands (name, slug) VALUES ('OG Store', 'og-store')");
 
-  const [[{ n }]] = await conn.query('SELECT COUNT(*) AS n FROM products');
-  if (n > 0) {
-    console.log(`Found ${n} products, so starter products were not added again.`);
+  // The catalogue is added once. Later starts leave your products alone.
+  const [[done]] = await conn.query("SELECT v FROM store_meta WHERE k = 'catalogue'");
+  if (done) {
+    console.log('Products are already set up.');
   } else {
-    console.log('Adding starter products...');
-    const [[brand]] = await conn.query("SELECT id FROM brands WHERE slug = 'og-store'");
-    let code = 1;
-    for (const p of PRODUCTS) {
-      const [[cat]] = await conn.query('SELECT id FROM categories WHERE slug = ?', [p.c]);
-      const [r] = await conn.query(
-        `INSERT INTO products (category_id, brand_id, name, slug, description, gender, status, is_featured, display, tax_rate)
-         VALUES (?, ?, ?, ?, ?, 'unisex', 'active', ?, ?, 12)`,
-        [cat.id, brand.id, p.n, slugify(p.n), p.d, !!p.featured, JSON.stringify(p.display)]
-      );
-      for (const size of SIZES[p.c]) {
-        const [[sz]] = await conn.query('SELECT id FROM sizes WHERE name = ?', [size]);
-        const sku = `OG-${p.c[0].toUpperCase()}${String(code).padStart(3, '0')}-${size}`;
-        const [v] = await conn.query(
-          'INSERT INTO product_variants (product_id, size_id, sku, price, compare_at_price) VALUES (?, ?, ?, ?, ?)',
-          [r.insertId, sz.id, sku, p.p, p.m || null]
-        );
-        const qty = p.out.includes(size) ? 0 : p.stock;
-        await conn.query('INSERT INTO inventory (variant_id, quantity) VALUES (?, ?)', [v.insertId, qty]);
-        if (qty) {
-          await conn.query(
-            "INSERT INTO inventory_movements (variant_id, change_qty, reason, note) VALUES (?, ?, 'restock', 'Starter stock')",
-            [v.insertId, qty]
-          );
-        }
-      }
-      code++;
+    const missing = PRODUCTS.flatMap((p) => p.photos).filter((f) => !fs.existsSync(path.join(__dirname, 'img', `${f}.jpg`)));
+    if (missing.length) throw new Error(`The img folder is missing ${missing.length} photos (for example ${missing[0]}.jpg). Upload the whole img folder.`);
+    console.log('Adding products...');
+    await conn.beginTransaction();
+    try {
+      await addProducts(conn);
+      await conn.query("INSERT INTO store_meta (k, v) VALUES ('catalogue', '2')");
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
     }
-    console.log(`Added ${PRODUCTS.length} products.`);
   }
 
   await conn.end();
   console.log('Database is ready.');
+}
+
+async function addProducts(conn) {
+  // Hide the old drawn products, unless someone has already added photos to them.
+  const [hidden] = await conn.query(
+    "UPDATE products SET status = 'archived' WHERE slug IN (?) AND id NOT IN (SELECT product_id FROM product_images)", [OLD_SLUGS]);
+  if (hidden.affectedRows) console.log(`Hid ${hidden.affectedRows} old products that had no photos.`);
+  const [[brand]] = await conn.query('SELECT id FROM brands ORDER BY id LIMIT 1');
+  let added = 0;
+  for (const p of PRODUCTS) {
+    const slug = slugify(p.n);
+    const [[have]] = await conn.query('SELECT id FROM products WHERE slug = ?', [slug]);
+    if (have) continue;
+    const [[cat]] = await conn.query('SELECT id FROM categories WHERE slug = ?', [p.c]);
+    const [r] = await conn.query(
+      `INSERT INTO products (category_id, brand_id, name, slug, description, gender, status, is_featured, display, tax_rate)
+       VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, 0)`,
+      [cat.id, brand.id, p.n, slug, p.d, p.c === 'women' ? 'women' : 'unisex', !!p.featured,
+        JSON.stringify({ v: p.v, col: p.col, t: p.t || '' })]);
+    for (const [i, file] of p.photos.entries()) {
+      await conn.query('INSERT INTO product_images (product_id, image_url, display_order) VALUES (?, ?, ?)', [r.insertId, `/img/${file}.jpg`, i + 1]);
+    }
+    for (const size of SIZES[p.c]) {
+      const [v] = await conn.query(
+        `INSERT INTO product_variants (product_id, size_id, sku, price, compare_at_price)
+         VALUES (?, (SELECT id FROM sizes WHERE name = ?), ?, ?, ?)`,
+        [r.insertId, size, `P${r.insertId}-${size.replace(/\s/g, '')}`, p.p, p.m || null]);
+      const qty = (p.out || []).includes(size) ? 0 : p.stock;
+      await conn.query('INSERT INTO inventory (variant_id, quantity) VALUES (?, ?)', [v.insertId, qty]);
+      if (qty) {
+        await conn.query("INSERT INTO inventory_movements (variant_id, change_qty, reason, note) VALUES (?, ?, 'restock', 'Starter stock')", [v.insertId, qty]);
+      }
+    }
+    added += 1;
+  }
+  console.log(`Added ${added} products.`);
 }
 
 module.exports = { setup };
