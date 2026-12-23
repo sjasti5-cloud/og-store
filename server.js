@@ -78,40 +78,6 @@ const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const parseJson = (v) => (v == null ? null : typeof v === 'string' ? JSON.parse(v) : v);
 
-/* ---------- Custom studio rules (must match the website) ---------- */
-const COLS = [['White', '#faf8f3'], ['Black', '#2a2a2c'], ['Navy', '#26324f'], ['Olive', '#66724f'], ['Sky', '#9db8d6'], ['Maroon', '#6e1f2a'], ['Beige', '#d6c3a0'], ['Grey', '#8a8d91']];
-const SIZES = { shirt: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], pants: ['28', '30', '32', '34', '36'] };
-const oneOf = (v, list, def) => (list.includes(v) ? v : def);
-
-function cleanCustom(raw, size) {
-  if (!raw || typeof raw !== 'object') throw new HttpError(400, 'Custom item is missing its options');
-  const t = oneOf(raw.t, ['shirt', 'pants'], null);
-  if (!t) throw new HttpError(400, 'Custom item type must be shirt or pants');
-  if (!SIZES[t].includes(size)) throw new HttpError(400, `Size ${size} is not available for custom ${t}`);
-  const ci = Number.isInteger(raw.ci) && raw.ci >= 0 && raw.ci < COLS.length ? raw.ci : 0;
-  if (t === 'shirt') {
-    const text = typeof raw.text === 'string' ? raw.text.toUpperCase().replace(/[^A-Z0-9 .\-]/g, '').slice(0, 10).trim() : '';
-    return {
-      t, ci, text,
-      sleeve: oneOf(raw.sleeve, ['full', 'half'], 'full'),
-      collar: oneOf(raw.collar, ['classic', 'mandarin'], 'classic'),
-      pocket: raw.pocket !== false,
-      place: oneOf(raw.place, ['chest', 'back'], 'chest'),
-      ti: Number.isInteger(raw.ti) && raw.ti >= 0 && raw.ti < 4 ? raw.ti : 1,
-    };
-  }
-  return {
-    t, ci,
-    fit: oneOf(raw.fit, ['slim', 'regular', 'relaxed'], 'regular'),
-    cargo: raw.cargo === true,
-    len: oneOf(raw.len, ['full', 'ankle'], 'full'),
-  };
-}
-function customPrice(c) {
-  if (c.t === 'shirt') return 1499 + (c.sleeve === 'half' ? -100 : 0) + (c.collar === 'mandarin' ? 100 : 0) + (c.text ? 199 : 0);
-  return 1599 + (c.cargo ? 300 : 0);
-}
-
 /* ---------- Public API ---------- */
 // Shipping rules, so the website always shows what the server charges.
 app.get('/api/config', (req, res) => res.json({ freeFrom: FREE_FROM, shipFee: SHIP_FEE }));
@@ -198,7 +164,7 @@ app.get('/api/products', wrap(async (req, res) => {
 // Place an order (cash on delivery, guest checkout).
 app.post('/api/orders', limiter(10, 'Too many orders from this connection. Please try again in 15 minutes.', { skipFailedRequests: true }), wrap(async (req, res) => {
   const { items, customer = {} } = req.body || {};
-  if (!Array.isArray(items) || !items.length || items.length > 30) throw new HttpError(400, 'Your bag is empty');
+  if (!Array.isArray(items) || !items.length || items.length > 30) throw new HttpError(400, 'Your cart is empty');
   const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '') || null;
   const cust = {
     name: str(customer.name, 120), phone: str(customer.phone, 20), addr: str(customer.addr, 255),
@@ -214,16 +180,15 @@ app.post('/api/orders', limiter(10, 'Too many orders from this connection. Pleas
 
   // Join repeated lines of the same size, and lock stock in a fixed order.
   const merged = new Map();
-  const customs = [];
   for (const it of items) {
     if (!it || typeof it !== 'object') throw new HttpError(400, 'Invalid item');
     const q = Number(it.q);
     if (!Number.isInteger(q) || q < 1 || q > 10) throw new HttpError(400, 'Quantity must be between 1 and 10');
-    if (it.custom) { customs.push({ ...it, q }); continue; }
+    if (it.custom) throw new HttpError(400, 'Custom items are no longer sold. Please remove them.');
     const id = Number(it.variantId) || 0;
     merged.set(id, { variantId: id, q: (merged.get(id)?.q || 0) + q });
   }
-  const wanted = [...merged.values()].sort((a, b) => a.variantId - b.variantId).concat(customs);
+  const wanted = [...merged.values()].sort((a, b) => a.variantId - b.variantId);
 
   const conn = await pool.getConnection();
   try {
@@ -231,15 +196,6 @@ app.post('/api/orders', limiter(10, 'Too many orders from this connection. Pleas
     const lines = [];
     for (const it of wanted) {
       const q = it.q;
-      if (it.custom) {
-        const c = cleanCustom(it.custom, it.size);
-        const price = customPrice(c);
-        lines.push({
-          variantId: null, productId: null, name: `Custom ${c.t}`, sku: `CUSTOM-${c.t.toUpperCase()}`,
-          size: it.size, color: COLS[c.ci][0], price, q, custom: c,
-        });
-        continue;
-      }
       const [[v]] = await conn.query(`
         SELECT v.id, v.sku, v.price, p.id AS product_id, p.name, p.display, s.name AS size,
                i.quantity, i.reserved_quantity
@@ -249,7 +205,7 @@ app.post('/api/orders', limiter(10, 'Too many orders from this connection. Pleas
         JOIN inventory i ON i.variant_id = v.id
         WHERE v.id = ? AND v.is_active = TRUE AND p.status = 'active' AND p.deleted_at IS NULL
         FOR UPDATE`, [Number(it.variantId) || 0]);
-      if (!v) throw new HttpError(400, 'One item in your bag is no longer available. Please remove it.');
+      if (!v) throw new HttpError(400, 'One item in your cart is no longer available. Please remove it.');
       const available = v.quantity - v.reserved_quantity;
       if (available < q) {
         throw new HttpError(409, available > 0

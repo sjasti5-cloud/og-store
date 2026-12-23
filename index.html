@@ -16,7 +16,7 @@
    IDEA: a bright photo studio: each garment shot four ways on soft paper
    PICTURE: the olive OG campus hoodie, large, on a lit studio backdrop
    COLOUR+TYPE: warm paper #f6f4f0 dominant, ink black #151515 support, brick red #c8402e accent; Big Shoulders Display + Inter
-   LAYOUT: note bar, header, hero, category tiles, product grid, customize studio, promise strip, footer; bag drawer + quick view */
+   LAYOUT: note bar, header, hero, category tiles, product grid, promise strip, footer; cart drawer + quick view */
 :root{color-scheme:light;--bg:#f6f4f0;--card:#fff;--ink:#151515;--mut:#6d6a64;--line:#e4e0d8;--red:#c8402e;--ok:#2f7a52;--tint:#efece6;--studio:radial-gradient(75% 65% at 50% 40%,#fbfaf7,#e6e1d8 85%);--warm:radial-gradient(75% 65% at 50% 35%,#f6eee2,#e0d4c2 85%)}
 :root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-u
 h1,h2,h3{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;line-height:1.02;margin:0;text-wrap:balance;text-transform:uppercase}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:1840px;margin:0 auto;padding:0 clamp(16px,3.2vw,60px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -56,65 +56,68 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <header class="top">
   <div class="wrap">
     <a class="logo" href="/">{{LOGO}}</a>
-    <nav class="nav"><span id="nav" style="display:contents"></span><a href="#custom">Customize</a><button data-track>Track order</button></nav>
+    <nav class="nav"><span id="nav" style="display:contents"></span><button data-track>Track order</button></nav>
     <div class="sp"></div>
-    <button class="cartbtn" id="openCart" aria-label="Open bag">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-      Bag <span class="n" id="count">0</span>
+    <button class="cartbtn" id="openCart" aria-label="Open cart">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h3l2.6 12.4h10.6L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+      Cart <span class="n" id="count">0</span>
     </button>
   </div>
 </header>
 
 <style>
 .hero{background:#ebe7e0;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:clamp(36px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,3vw,64px);align-items:center;padding-block:clamp(28px,2.6vw,52px)}
 .kick{font-size:14px;color:var(--mut);margin:0 0 14px;font-weight:500}
-.hero h1{font-size:clamp(52px,8vw,100px)}
+.hero h1{font-size:clamp(52px,6.4vw,124px)}
 .hero p{font-size:17px;max-width:42ch;color:#45423d;margin:20px 0 28px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .b1,.b2{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:600;text-decoration:none;border:0}
 .b1{background:var(--ink);color:#fff}.b1:hover{background:#000}
 .b2{border:1.5px solid var(--ink);color:var(--ink);background:none}.b2:hover{background:var(--ink);color:#fff}
-.shots{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:end}
-.shots button{border:0;padding:0;background:none;border-radius:22px;overflow:hidden;display:block}
-.shots img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;transition:transform .5s}
-.shots button:hover img{transform:scale(1.03)}
-@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-self:stretch}
+.shots button{position:relative;border:0;padding:0;background:none;border-radius:20px;overflow:hidden;height:clamp(380px,35vw,620px)}
+.shots button:nth-child(odd){margin-top:36px}.shots button:nth-child(even){margin-bottom:36px}
+.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.shots button:hover img{transform:scale(1.04)}
+.shots span{position:absolute;left:12px;bottom:12px;background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+@media(max-width:1000px){.hero .wrap{grid-template-columns:1fr!important}.shots button{height:clamp(300px,46vw,460px)}}
+@media(max-width:700px){.shots{grid-template-columns:1fr 1fr}.shots button{height:56vw;margin:0!important}}
 </style>
 <section class="hero">
   <div class="wrap">
     <div>
       <p class="kick">New season</p>
       <h1>Dressed like the original</h1>
-      <p>Hoodies, tees, shirts, jackets, denim and more. Shop the collection, or design your own shirt and pants.</p>
-      <div class="btns"><a class="b1" href="#shop">Shop now</a><a class="b2" href="#custom">Customize yours</a></div>
+      <p>Hoodies, tees, shirts, jackets, denim and more. Easy to order, and you pay when it arrives.</p>
+      <div class="btns"><a class="b1" href="#shop">Shop now</a><button class="b2" data-cat="jackets">See jackets</button></div>
     </div>
-    <div class="shots"><button class="s1" data-cat="hoodies" aria-label="Shop hoodies"><img src="/img/hoodie-grey-1.jpg" alt="Man wearing a grey hoodie and joggers" width="800" height="1000"></button><button class="s2" data-cat="jackets" aria-label="Shop jackets"><img src="/img/jacket-leather-1.jpg" alt="Woman wearing a black leather-look jacket" width="800" height="1000"></button></div>
+    <div class="shots"><button data-cat="hoodies"><img src="/img/hoodie-grey-1.jpg" alt="Man wearing a grey hoodie and joggers" width="800" height="1000"><span>Hoodies</span></button><button data-cat="jackets"><img src="/img/jacket-leather-1.jpg" alt="Woman wearing a black leather-look jacket" width="800" height="1000"><span>Jackets</span></button><button data-cat="women"><img src="/img/women-floral-1.jpg" alt="Woman wearing a black floral top and skirt" width="800" height="1000"><span>Women</span></button><button data-cat="shirts"><img src="/img/shirt-lilac-1.jpg" alt="Man wearing a lilac shirt" width="800" height="1000"><span>Shirts</span></button></div>
   </div>
 </section>
 
 <style>
-.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding-block:40px 8px}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1vw,18px);padding-block:40px 8px}
 .cat{position:relative;border:1px solid var(--line);background:var(--studio);border-radius:20px;overflow:hidden;min-height:190px;padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:inherit}
 .cat svg{position:absolute;right:-4%;top:4%;width:62%;height:auto;filter:drop-shadow(0 12px 12px rgba(0,0,0,.15));transition:transform .4s}
 .cat:hover svg{transform:rotate(-4deg) scale(1.05)}
 .cat h3{position:relative;font-size:clamp(18px,1.7vw,22px)}
 .cat span{position:relative;font-size:14px;color:var(--mut)}
 .cat.dark{background:#151515;color:#fff;border-color:#151515}.cat.dark span{color:#bdb8ae}
-@media(max-width:820px){.cats{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.cats{grid-template-columns:1fr 1fr}}@media(min-width:1500px){.cats{grid-template-columns:repeat(10,minmax(0,1fr))}.cat{padding:14px}}
 </style>
 <section class="wrap cats" id="cats" aria-label="Shop by category"></section>
 
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-block:40px 20px}
 .bar h2{font-size:clamp(36px,5vw,52px);margin-right:auto}
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;order:3;width:100%}
 .tabs button,.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 16px;min-height:44px;font-weight:500}
 .tabs button.on,.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .search,.sort{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 16px;font-size:16px}
 .search{width:220px}
 .small{font-size:13px;color:var(--mut);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px 20px;padding-bottom:64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:34px 20px;padding-bottom:64px}
 .card{display:flex;flex-direction:column;gap:12px}
 .pic{position:relative;border:1px solid var(--line);border-radius:20px;aspect-ratio:4/5;overflow:hidden;background:var(--studio)}
 .pic.w{background:var(--warm)}
@@ -137,7 +140,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .sizes button:hover:not(:disabled){border-color:var(--ink)}
 .sizes button.on{border-color:var(--ink);background:var(--ink);color:#fff}
 .sizes button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
-.add{min-height:46px;border:1px solid var(--ink);border-radius:999px;background:none;font-weight:600}
+.card .add{margin-top:auto}.add{min-height:46px;border:1px solid var(--ink);border-radius:999px;background:none;font-weight:600}
 .add:hover{background:var(--ink);color:#fff}
 .add.done{background:var(--ok);border-color:var(--ok);color:#fff}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -156,40 +159,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 </main>
 
 <style>
-.studio{background:#fff;border-block:1px solid var(--line)}
-.studio .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;padding-block:clamp(36px,5vw,64px);align-items:start}
-.studio h2{font-size:clamp(38px,5vw,56px)}
-.studio .lead{color:var(--mut);margin:8px 0 24px}
-.prev{position:sticky;top:90px;border-radius:24px;border:1px solid var(--line);background:var(--studio);aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
-.prev svg{width:72%;height:auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.16))}
-.prev .seg{position:absolute;top:14px;left:14px;display:flex;gap:6px}
-.prev .seg button{min-height:38px;font-size:14px}
-.prev .pp{position:absolute;bottom:14px;right:14px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700}
-.ctl{display:grid;gap:20px}
-.ctl h4{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;justify-content:space-between}
-.ctl h4 span{color:var(--mut);font-weight:400}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.sw{display:flex;flex-wrap:wrap;gap:10px}
-.sw button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.15);box-shadow:inset 0 0 0 3px #fff}
-.sw button.on{outline:2px solid var(--ink);outline-offset:2px}
-.txt{min-height:46px;width:100%;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;text-transform:uppercase}
-.ctl .add{background:var(--ink);color:#fff;min-height:54px;font-size:16px}
-.sumline{font-size:14px;color:var(--mut);margin:0}
-@media(max-width:760px){.studio .wrap{grid-template-columns:1fr}.prev{position:relative;top:0}}
-</style>
-<section class="studio" id="custom">
-  <div class="wrap">
-    <div class="prev" id="czPrev"></div>
-    <div>
-      <h2>Customize yours</h2>
-      <p class="lead">Design your own shirt or pants. Pick the colour, cut and details, add your name, and watch it change live.</p>
-      <div class="ctl" id="czCtl"></div>
-    </div>
-  </div>
-</section>
-
-<style>
-.promise .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:40px}
+.promise{background:#fff;border-block:1px solid var(--line)}.promise .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:40px}
 .promise b{display:block;font-family:'Big Shoulders Display',sans-serif;font-size:24px;text-transform:uppercase}
 .promise span{font-size:14px;color:var(--mut)}
 @media(max-width:760px){.promise .wrap{grid-template-columns:1fr 1fr}}
@@ -201,7 +171,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   <div><b>48-hour dispatch</b><span>Packed and shipped within two days</span></div>
   <div><b>Easy returns</b><span>7-day return or size exchange</span></div>
   <div><b>Cash on delivery</b><span>Pay when your order arrives</span></div>
-  <div><b>Made to order</b><span>Custom pieces stitched for you</span></div>
+  <div><b>Track your order</b><span>Check it any time with your mobile number</span></div>
 </div></section>
 <footer class="foot"><div class="wrap">
   <span class="logo">{{LOGO}}</span><span class="fl"><button data-track>Track order</button><a href="/policies#shipping">Shipping</a><a href="/policies#returns">Returns</a><a href="/policies#privacy">Privacy</a><a href="/policies#contact">Contact</a></span><span>© {{STORE}}</span>
@@ -252,8 +222,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .ok h3{font-size:36px;margin-bottom:8px}
 .ok code{background:var(--tint);padding:4px 10px;border-radius:8px;font-weight:700}
 .ok ul{text-align:left;padding-left:18px;color:var(--mut);font-size:14px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;z-index:70;transition:transform .3s;font-weight:500;font-size:14px;max-width:calc(100% - 32px)}
-.toast.on{transform:translate(-50%,0)}
+.toast{visibility:hidden;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;z-index:70;transition:transform .3s;font-weight:500;font-size:14px;max-width:calc(100% - 32px)}
+.toast.on{visibility:visible;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;display:none;place-items:center;z-index:60;padding:16px}
 .modal.on{display:grid}
 .mbox{position:relative;background:var(--bg);border-radius:24px;padding:24px;width:min(900px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.25)}
@@ -281,8 +251,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:720px){.qvg{grid-template-columns:1fr}}
 </style>
 <div class="shade" id="shade"></div>
-<aside class="drawer" id="drawer" aria-label="Shopping bag">
-  <div class="dh"><h2 id="dtitle">Your bag</h2><button class="x" id="closeCart" aria-label="Close">×</button></div>
+<aside class="drawer" id="drawer" aria-label="Shopping cart">
+  <div class="dh"><h2 id="dtitle">Your cart</h2><button class="x" id="closeCart" aria-label="Close">×</button></div>
   <div class="db" id="dbody"></div>
   <div class="df" id="dfoot"></div>
 </aside>
@@ -368,14 +338,11 @@ function art(type,o,v=0){
 
 /* ---------- data ---------- */
 let P=[];
-const SZ={shirts:['XS','S','M','L','XL','XXL'],pants:['28','30','32','34','36'],hoodies:['S','M','L','XL','XXL']};
 let CATS=[['all','All']]; // filled from the products
 const GUIDE={shirts:[['Size','Chest (in)','Length (in)'],['XS','36','27'],['S','38','28'],['M','40','29'],['L','42','30'],['XL','44','31'],['XXL','46','32']],
  pants:[['Size','Waist (in)','Length (in)'],['28','28','39'],['30','30','40'],['32','32','40'],['34','34','41'],['36','36','41']],
  hoodies:[['Size','Chest (in)','Length (in)'],['S','40','27'],['M','42','28'],['L','44','29'],['XL','46','30'],['XXL','48','31']]};
 const GROUP={tshirts:'shirts',shirts:'shirts',hoodies:'hoodies',sweaters:'hoodies',denim:'pants',pants:'pants'};
-const COLS=[['White','#faf8f3'],['Black','#2a2a2c'],['Navy','#26324f'],['Olive','#66724f'],['Sky','#9db8d6'],['Maroon','#6e1f2a'],['Beige','#d6c3a0'],['Grey','#8a8d91']];
-const INKS=[['White','#ffffff'],['Black','#151515'],['Red','#c8402e'],['Gold','#c9a44c']];
 let FREE=1499,SHIP=99; // replaced by the server's values on load
 const $=s=>document.querySelector(s);
 const inr=v=>'₹'+v.toLocaleString('en-IN');
@@ -393,38 +360,11 @@ const nv=p=>p.photos.length||VIEWS.length;
 const label=(p,i)=>p.photos.length?'Photo '+(i+1):VIEWS[i];
 const pic=(p,v=0)=>p.photos.length?`<img src="${p.photos[v]||p.photos[0]}" alt="${p.n}" loading="lazy">`:art(p.c,p,v);
 
-/* ---------- custom studio ---------- */
-let cz={t:'shirt',ci:0,sleeve:'full',collar:'classic',pocket:true,text:'',ti:1,place:'chest',fit:'regular',cargo:false,len:'full',s:null,v:0};
-const czOpts=c=>({col:COLS[c.ci][1],sleeve:c.sleeve,collar:c.collar,pocket:c.pocket,text:c.text,tc:INKS[c.ti][1],place:c.place,fit:c.fit,cargo:c.cargo,len:c.len});
-const czType=c=>c.t==='shirt'?'shirts':'pants';
-const czPrice=c=>c.t==='shirt'?1499+(c.sleeve==='half'?-100:0)+(c.collar==='mandarin'?100:0)+(c.text?199:0):1599+(c.cargo?300:0);
-const czDesc=c=>c.t==='shirt'?`${COLS[c.ci][0]} · ${c.sleeve==='half'?'Half':'Full'} sleeve · ${c.collar==='mandarin'?'Mandarin':'Classic'} collar${c.pocket?' · Pocket':''}${c.text?` · “${c.text}” on ${c.place}`:''}`:`${COLS[c.ci][0]} · ${c.fit[0].toUpperCase()+c.fit.slice(1)} fit · ${c.cargo?'Cargo':'Plain'} · ${c.len==='ankle'?'Ankle':'Full'} length`;
-const seg=(f,list)=>`<div class="seg">${list.map(([v,l])=>`<button data-cz="${f}" data-val="${v}" class="${String(cz[f])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
-function studio(){
-  $('#czPrev').innerHTML=`<div class="seg">${['Front','Back'].map((l,i)=>`<button data-czv="${i}" class="${cz.v===i?'on':''}">${l}</button>`).join('')}</div>${art(czType(cz),czOpts(cz),cz.v)}<span class="pp">${inr(czPrice(cz))}</span>`;
-  const sh=cz.t==='shirt';
-  $('#czCtl').innerHTML=`
-   <div><h4>Product</h4>${seg('t',[['shirt','Shirt'],['pants','Pants']])}</div>
-   <div><h4>Colour <span>${COLS[cz.ci][0]}</span></h4><div class="sw">${COLS.map(([n,h],i)=>`<button data-cz="ci" data-val="${i}" class="${cz.ci===i?'on':''}" style="background:${h}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
-   ${sh?`<div><h4>Sleeves <span>Half sleeve −₹100</span></h4>${seg('sleeve',[['full','Full sleeve'],['half','Half sleeve']])}</div>
-   <div><h4>Collar <span>Mandarin +₹100</span></h4>${seg('collar',[['classic','Classic'],['mandarin','Mandarin']])}</div>
-   <div><h4>Chest pocket</h4>${seg('pocket',[['true','With pocket'],['false','No pocket']])}</div>
-   <div><h4>Your name or text <span>+₹199 · up to 10 letters</span></h4><input class="txt" id="czText" maxlength="10" placeholder="e.g. SOHEL" value="${esc(cz.text)}" aria-label="Custom text"></div>
-   ${cz.text?`<div><h4>Print</h4>${seg('place',[['chest','On chest'],['back','On back']])}<div class="sw" style="margin-top:10px">${INKS.map(([n,h],i)=>`<button data-cz="ti" data-val="${i}" class="${cz.ti===i?'on':''}" style="background:${h}" aria-label="${n} ink" title="${n} ink"></button>`).join('')}</div></div>`:''}`
-   :`<div><h4>Fit</h4>${seg('fit',[['slim','Slim'],['regular','Regular'],['relaxed','Relaxed']])}</div>
-   <div><h4>Style <span>Cargo +₹300</span></h4>${seg('cargo',[['false','Plain'],['true','Cargo pockets']])}</div>
-   <div><h4>Length</h4>${seg('len',[['full','Full length'],['ankle','Ankle length']])}</div>`}
-   <div><h4>Size</h4><div class="sizes">${SZ[czType(cz)].map(s=>`<button data-czs="${s}" class="${cz.s===s?'on':''}">${s}</button>`).join('')}</div></div>
-   <p class="sumline">${esc(czDesc(cz))}</p>
-   <button class="add" id="czAdd">Add custom ${sh?'shirt':'pants'} · ${inr(czPrice(cz))}</button>`;
-}
-
 /* ---------- shop ---------- */
 const sizes=p=>`<div class="sizes">${p.sizes.map(z=>z.size).map(s=>`<button data-size="${s}" data-pid="${p.id}" ${p.out.includes(s)?'disabled title="Out of stock"':''} class="${pick[p.id]===s?'on':''}">${s}</button>`).join('')}</div>`;
 function tabs(){const h=CATS.map(([k,l])=>`<button data-cat="${k}" class="${k===cat?'on':''}">${l}</button>`).join('');$('#tabs').innerHTML=h;$('#nav').innerHTML=CATS.slice(0,6).map(([k,l])=>`<button data-cat="${k}" class="${k===cat?'on':''}">${l}</button>`).join('')}
 function cats(){
-  $('#cats').innerHTML=CATS.slice(1).map(([k,l])=>{const p=first(k),n=P.filter(x=>x.c===k).length;return `<button class="cat" data-cat="${k}">${pic(p)}<h3>${l}</h3><span>${n} ${n===1?'style':'styles'}</span></button>`}).join('')+
-   `<a class="cat dark" href="#custom">${art('shirts',{col:'#c8402e',text:'YOU',tc:'#fff',place:'chest'})}<h3>Customize</h3><span>Design your own →</span></a>`;
+  $('#cats').innerHTML=CATS.slice(1).map(([k,l])=>{const p=first(k),n=P.filter(x=>x.c===k).length;return `<button class="cat" data-cat="${k}">${pic(p)}<h3>${l}</h3><span>${n} ${n===1?'style':'styles'}</span></button>`}).join('');
 }
 function cardPic(p){const v=vw[p.id]||0;return `<div class="pic${v===3?' w':''}">${p.t?`<span class="tag ${p.m?'':'r'}">${p.t}</span>`:p.m?`<span class="tag r">${Math.round((1-p.p/p.m)*100)}% off</span>`:''}${p.photos.length?'':`<span class="vl">${VIEWS[v]}</span>`}
   <button class="hit" data-quick="${p.id}" aria-label="Open ${p.n}">${pic(p,v)}</button>
@@ -434,13 +374,13 @@ function grid(){
   if(sort==='low')list.sort((a,b)=>a.p-b.p);if(sort==='high')list.sort((a,b)=>b.p-a.p);
   $('#grid').innerHTML=list.length?list.map(p=>`<article class="card" data-id="${p.id}">${cardPic(p)}
     <div class="meta"><div><h3>${p.n}</h3><small>${p.v}</small></div><div class="price"><b>${inr(p.p)}</b>${p.m?`<s>${inr(p.m)}</s>`:''}</div></div>
-    ${sizes(p)}<button class="add" data-add="${p.id}">Add to bag</button></article>`).join(''):`<p class="empty">Nothing matches “${esc(q)}”. Try another word.</p>`;
+    ${sizes(p)}<button class="add" data-add="${p.id}">Add to cart</button></article>`).join(''):`<p class="empty">Nothing matches “${esc(q)}”. Try another word.</p>`;
 }
-const info=i=>{if(i.cz){const c=i.cz;return{n:'Custom '+(c.t==='shirt'?'shirt':'pants'),v:czDesc(c),p:czPrice(c),a:art(czType(c),czOpts(c))}}const p=find(i.id);return{n:p.n,v:p.v,p:p.p,a:pic(p)}};
+const info=i=>{const p=find(i.id);return{n:p.n,v:p.v,p:p.p,a:pic(p)}};
 function count(){const n=cart.reduce((a,i)=>a+i.q,0),b=$('#openCart');$('#count').textContent=n;b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 const totals=()=>{const sub=cart.reduce((a,i)=>a+info(i).p*i.q,0);const ship=sub===0||sub>=FREE?0:SHIP;return{sub,ship,tot:sub+ship,n:cart.reduce((a,i)=>a+i.q,0)}};
 const sumHtml=t=>`<div class="sum"><span>Subtotal (${t.n} items)</span><span>${inr(t.sub)}</span></div><div class="sum"><span>Shipping</span><span>${t.ship?inr(t.ship):'Free'}</span></div><div class="sum t"><span>Total</span><span>${inr(t.tot)}</span></div>`;
-function pushCart(item){const k=JSON.stringify([item.id||0,item.cz||0,item.s]);const ex=cart.find(i=>JSON.stringify([i.id||0,i.cz||0,i.s])===k);ex?ex.q=Math.min(10,ex.q+1):cart.push({...item,q:1});save();count()}
+function pushCart(item){const k=JSON.stringify([item.id,item.s]);const ex=cart.find(i=>JSON.stringify([i.id,i.s])===k);ex?ex.q=Math.min(10,ex.q+1):cart.push({...item,q:1});save();count()}
 function flash(btn,txt){const o=btn.textContent;btn.textContent='✓ Added';btn.classList.add('done');setTimeout(()=>{btn.textContent=o;btn.classList.remove('done')},1200);toast(txt)}
 
 function drawer(){
@@ -455,10 +395,10 @@ function drawer(){
       <label>Address<input id="f-addr" maxlength="255" placeholder="House, street, area" required autocomplete="street-address"></label>
       <div class="two"><label>City<input id="f-city" maxlength="100" required autocomplete="address-level2"></label><label>Pincode<input id="f-pin" inputmode="numeric" maxlength="6" placeholder="6 digits" required autocomplete="postal-code"></label></div>
       <div class="pay"><b>Cash on delivery</b><br>Pay with cash or UPI when your order arrives.</div></form>`;
-    foot.innerHTML=sumHtml(totals())+`<button class="big" id="place">Place order</button><button class="ghost" id="back">Back to bag</button>`;return;
+    foot.innerHTML=sumHtml(totals())+`<button class="big" id="place">Place order</button><button class="ghost" id="back">Back to cart</button>`;return;
   }
-  $('#dtitle').textContent='Your bag';
-  if(!cart.length){body.innerHTML=`<div class="ok"><svg width="72" height="72" style="color:var(--mut)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><h3 style="font-size:30px">Your bag is empty</h3><p class="hint">Pick a size on any product, or design your own.</p></div>`;foot.innerHTML=`<button class="big" id="keep">Start shopping</button>`;return}
+  $('#dtitle').textContent='Your cart';
+  if(!cart.length){body.innerHTML=`<div class="ok"><svg width="72" height="72" style="color:var(--mut)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3h3l2.6 12.4h10.6L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><h3 style="font-size:30px">Your cart is empty</h3><p class="hint">Pick a size on any product to add it.</p></div>`;foot.innerHTML=`<button class="big" id="keep">Start shopping</button>`;return}
   body.innerHTML=cart.map((i,k)=>{const f=info(i);return `<div class="it"><div class="th">${f.a}</div>
      <div><h4>${f.n}</h4><small>${esc(f.v)} · Size ${i.s}</small><span class="qty"><button data-dec="${k}" aria-label="Less">−</button><span>${i.q}</span><button data-inc="${k}" aria-label="More">+</button></span></div>
      <div style="text-align:right"><b style="white-space:nowrap">${inr(f.p*i.q)}</b><br><button class="rm" data-rm="${k}">Remove</button></div></div>`}).join('');
@@ -476,7 +416,7 @@ function quick(id){qid=id;const p=find(id);history.replaceState(null,'','/produc
   <small style="color:var(--mut)">${p.cn} · ${p.v}</small><h2>${p.n}</h2>
   <div class="pr">${inr(p.p)}${p.m?`<s>${inr(p.m)}</s>`:''}</div><p>${p.d}</p>
   <div class="lbl"><span>Select size</span>${GROUP[p.c]?`<button class="rm" data-guide="${GROUP[p.c]}">Size guide</button>`:''}</div>${sizes(p)}
-  <button class="add" data-add="${p.id}">Add to bag</button>
+  <button class="add" data-add="${p.id}">Add to cart</button>
   <ul><li>Free shipping over ${inr(FREE)}</li><li>7-day easy returns and size exchange</li><li>Cash on delivery available</li></ul><button class="rm" data-share="${p.id}">Share this product</button></div></div>`)}
 function setView(id,v){const n=nv(find(id));vw[id]=(v+n)%n;const card=document.querySelector(`.card[data-id="${id}"]`);if(card)card.querySelector('.pic').outerHTML=cardPic(find(id));if(qid===id)$('#gal').innerHTML=gal(find(id))}
 function guide(c){qid=null;openM(`<h2 style="font-size:34px">Size guide: ${c}</h2><p class="hint">Measure a garment you love and compare. All sizes in inches.</p><table>${GUIDE[c].map((r,i)=>`<tr>${r.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table>`)}
@@ -506,14 +446,14 @@ async function place(){
   const bad=badField(customer);
   if(bad){$('#f-err').textContent=bad[1];$('#f-err').hidden=false;$(bad[0]).classList.add('bad');$(bad[0]).focus();return}
   btn.disabled=true;btn.textContent='Placing order…';
-  const items=cart.map(i=>{if(i.cz)return{custom:i.cz,size:i.s,q:i.q};const p=find(i.id),z=p&&p.sizes.find(x=>x.size===i.s);return{variantId:z?z.variantId:0,q:i.q}});
+  const items=cart.map(i=>{const p=find(i.id),z=p&&p.sizes.find(x=>x.size===i.s);return{variantId:z?z.variantId:0,q:i.q}});
   let res;
   try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items,customer,expectedTotal:totals().tot})});
     res=await r.json().catch(()=>({}));if(r.status===409)await refresh();if(!r.ok)throw new Error(res.error||'Could not place the order. Please try again.')}
   catch(e){btn.disabled=false;btn.textContent='Place order';if(!cart.length){view='cart';drawer()}else $('#dfoot').querySelectorAll('.sum').forEach((x,i)=>{const t=document.createElement('div');t.innerHTML=sumHtml(totals());x.innerHTML=t.children[i].innerHTML});toast(e.message==='Failed to fetch'?'No connection. Please try again.':e.message);return}
   const name=customer.name||'friend',where=[customer.addr,customer.city,customer.pin].filter(Boolean).join(', ');
   view='done';$('#dtitle').textContent='Confirmed';
-  $('#dbody').innerHTML=`<div class="ok"><div class="tick">✓</div><h3>Thank you, ${esc(name)}</h3><p>Your order <code>${esc(res.orderNumber)}</code> is placed.</p><p class="hint">Save this number. You can use it with your mobile number to track your order.</p><p class="hint">${where?`Delivering to ${esc(where)}. `:''}Total ${inr(res.total)}, pay on delivery.${cart.some(i=>i.cz)?' Custom pieces ship in 5 to 7 days.':''}</p><ul>${res.items.map(x=>`<li>${esc(x.name)}${x.color?` (${esc(x.color)})`:''} · size ${esc(x.size)} × ${x.q}</li>`).join('')}</ul></div>`;
+  $('#dbody').innerHTML=`<div class="ok"><div class="tick">✓</div><h3>Thank you, ${esc(name)}</h3><p>Your order <code>${esc(res.orderNumber)}</code> is placed.</p><p class="hint">Save this number. You can use it with your mobile number to track your order.</p><p class="hint">${where?`Delivering to ${esc(where)}. `:''}Total ${inr(res.total)}, pay on delivery.</p><ul>${res.items.map(x=>`<li>${esc(x.name)}${x.color?` (${esc(x.color)})`:''} · size ${esc(x.size)} × ${x.q}</li>`).join('')}</ul></div>`;
   $('#dfoot').innerHTML=`<button class="big" id="keep">Continue shopping</button>`;cart=[];save();count();
   fetch('/api/products').then(r=>r.ok?r.json():null).then(d=>{if(d){setP(d);grid()}}).catch(()=>{});
 }
@@ -532,13 +472,7 @@ document.addEventListener('click',e=>{
   if(d.size){const id=+d.pid;pick[id]=d.size;document.querySelectorAll(`[data-pid="${id}"]`).forEach(b=>b.classList.toggle('on',b.dataset.size===d.size));return}
   if(d.add){const id=+d.add,s=pick[id];
     if(!s){document.querySelectorAll(`[data-pid="${id}"]`).forEach(b=>{const z=b.parentElement;z.classList.add('shake');setTimeout(()=>z.classList.remove('shake'),400)});toast('Please pick a size first');return}
-    pushCart({id,s});flash(el,find(id).raw+', size '+s+' added to bag');return}
-  if(d.cz){let v=d.val;if(v==='true')v=true;else if(v==='false')v=false;else if(d.cz==='ci'||d.cz==='ti')v=+v;
-    if(d.cz==='t'&&v!==cz.t)cz.s=null;cz[d.cz]=v;studio();return}
-  if(d.czv){cz.v=+d.czv;studio();return}
-  if(d.czs){cz.s=d.czs;studio();return}
-  if(el.id==='czAdd'){if(!cz.s){const z=$('#czCtl .sizes');z.classList.add('shake');setTimeout(()=>z.classList.remove('shake'),400);toast('Please pick a size first');return}
-    const c={...cz};delete c.v;delete c.s;pushCart({cz:c,s:cz.s});flash(el,'Custom '+(cz.t==='shirt'?'shirt':'pants')+', size '+cz.s+' added to bag');return}
+    pushCart({id,s});flash(el,find(id).raw+', size '+s+' added to cart');return}
   if(el.id==='openCart'){openD('cart');return}
   if(el.id==='closeCart'){closeD();return}
   if(d.inc){const i=cart[+d.inc];i.q=Math.min(10,i.q+1);save();count();drawer();return}
@@ -549,8 +483,6 @@ document.addEventListener('click',e=>{
   if(el.id==='place'){place();return}
   if(el.id==='keep'){view='cart';closeD();$('#shop').scrollIntoView({behavior:'smooth'})}
 });
-document.addEventListener('input',e=>{if(e.target.id==='czText'){const t=e.target.value.toUpperCase().replace(/[^A-Z0-9 .\-]/g,'').slice(0,10);const had=!!cz.text;cz.text=t.trim()?t:'';
-  if(had!==!!cz.text){studio();const i=$('#czText');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else{e.target.value=t;$('#czPrev').innerHTML=$('#czPrev').innerHTML.replace(/<svg[\s\S]*<\/svg>/,art(czType(cz),czOpts(cz),cz.v)).replace(/<span class="pp">[^<]*<\/span>/,`<span class="pp">${inr(czPrice(cz))}</span>`);$('#czAdd').textContent=`Add custom shirt · ${inr(czPrice(cz))}`;$('.sumline').textContent=czDesc(cz)}}});
 $('#shade').addEventListener('click',()=>{closeM();closeD()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeD()}if(qid&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))setView(qid,(vw[qid]||0)+(e.key==='ArrowRight'?1:-1))});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();grid()});
@@ -558,15 +490,15 @@ $('#sort').addEventListener('change',e=>{sort=e.target.value;grid()});
 /* get the newest prices and stock, and drop items that are no longer sold */
 async function refresh(){
   const r=await fetch('/api/products');if(!r.ok)return;setP(await r.json());
-  cart=cart.filter(i=>i&&(i.cz||find(i.id)));save();count();grid();
+  cart=cart.filter(i=>i&&!i.cz&&find(i.id));save();count();grid();
 }
 async function load(){
   try{const c=await fetch('/api/config').then(r=>r.json());if(c.freeFrom>=0&&c.shipFee>=0){FREE=c.freeFrom;SHIP=c.shipFee}}catch(e){}
   $('#note').textContent=`Free shipping over ${inr(FREE)} · Cash on delivery across India · 7-day easy returns`;
-  tabs();studio();count();$('#grid').innerHTML='<p class="empty">Loading products…</p>';
+  tabs();count();$('#grid').innerHTML='<p class="empty">Loading products…</p>';
   try{const r=await fetch('/api/products');if(!r.ok)throw 0;setP(await r.json())}
   catch(e){$('#grid').innerHTML='<p class="empty">Could not load products. Please refresh the page.</p>';return}
-  cart=cart.filter(i=>i&&(i.cz||find(i.id)));save();count();
+  cart=cart.filter(i=>i&&!i.cz&&find(i.id));save();count();
   tabs();cats();grid();
   const slug=(location.pathname.match(/^\/product\/([a-z0-9-]+)/)||[])[1],hit=slug&&P.find(p=>p.slug===slug);if(hit)quick(hit.id);
 }
